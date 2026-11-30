@@ -21,7 +21,7 @@ def code(value):
 md(r'''
 # Spatial heat diffusion driven by an 8×8 input pattern
 
-This notebook models a **20 mm × 20 mm sample** centred on a **25 mm × 25 mm platform**. It uses local Gaussian heaters with a 5.5 µm initial radius, a 63 µm diffusion **diameter at 10 ms**, and an editable 8×8 array of heater powers. It calculates illustrative input-pattern and heat-coverage fields of view (FOVs), evolves the spatial temperature, and compares two histories with the same current input.
+This notebook models a provisional **10 mm × 10 mm sample** centred on a **25 mm × 25 mm platform**. It uses local Gaussian heaters with a 5.5 µm initial radius, a 63 µm diffusion **diameter at 10 ms**, and an editable 8×8 array of heater powers. It calculates illustrative input-pattern and heat-coverage fields of view (FOVs), evolves the spatial temperature, and compares two histories with the same current input. This standalone comparison retains its 10 ms heating intervals; the diffusion-driven phase verification uses 20 ms per input.
 
 This is a two-dimensional, linear, phenomenological model. Neither the material, thickness, heating power, refractive index, camera magnification nor the measured definition of the 63 µm diameter has been supplied. Therefore all inferred diffusivities, heater pitches, temperatures and FOVs below are conditional examples, not calibrated measurements. **No camera-to-SLM feedback is used.**
 
@@ -31,7 +31,7 @@ Run the notebook in the `thermal_optical_rc` directory with `thermal_diffusion_2
 md(r'''
 ## 1. Sample geometry and the meaning of 63 µm
 
-The 25 mm platform size is not a 25 µm pixel pitch. If the 20 mm sample is centred, its platform margin is 2.5 mm per side. Neither dimension determines the sample-plane pitch of the input pattern.
+The 25 mm platform size is not a 25 µm pixel pitch. If the 10 mm sample is centred, its platform margin is 7.5 mm per side. Neither dimension determines the sample-plane pitch of the input pattern.
 
 For a **free, instantaneous Gaussian temperature increment** in an infinite uniform 2-D medium, take the initial temperature profile as
 \[
@@ -55,7 +55,7 @@ from thermal_diffusion_2d import (
 )
 
 plt.rcParams['figure.dpi'] = 110
-SAMPLE_SIDE_MM = 20.0
+SAMPLE_SIDE_MM = 10.0
 PLATFORM_SIDE_MM = 25.0
 INITIAL_HEAT_RADIUS_UM = 5.5    # assumed 1/e temperature radius; try 5–6 um
 DIAMETER_AT_10MS_UM = 63.0     # measured/assumed temperature diameter
@@ -92,7 +92,7 @@ print('There is no sharp outer edge; all diameters depend on their stated thresh
 ''')
 
 md(r'''
-For a free pulse, the diameter grows approximately as \(\sqrt{t}\) once the initial spot is small compared with the broadened spot. A continuously heated spot has a different profile because recent and older heat coexist. Multiplying 63 µm by three is not supported by either of these models. “The whole sample is affected in 30 ms” also cannot be concluded: the 20 mm sample width is much larger than these estimated diameters. Heat-kernel tails do not have a strict cutoff. See the [heat-equation Gaussian kernel](https://math.nyu.edu/~tabak/PDEs/The_Heat_Equation.pdf).
+For a free pulse, the diameter grows approximately as \(\sqrt{t}\) once the initial spot is small compared with the broadened spot. A continuously heated spot has a different profile because recent and older heat coexist. Multiplying 63 µm by three is not supported by either of these models. “The whole sample is affected in 30 ms” also cannot be concluded: the 10 mm sample width is much larger than these estimated diameters. Heat-kernel tails do not have a strict cutoff. See the [heat-equation Gaussian kernel](https://math.nyu.edu/~tabak/PDEs/The_Heat_Equation.pdf).
 ''')
 
 code('''
@@ -115,7 +115,7 @@ md(r'''
 
 The numerical grid solves the 2-D diffusion equation by a Fourier spectral update. This section starts with one Gaussian temperature pulse, then lets it diffuse freely. Colour maps are normalized **individually** so the changing spatial width is visible; each title separately reports the remaining peak. The peak decreases even without heat loss because heat spreads across a larger area.
 
-The solver uses a padded, periodic computational patch; it does not simulate the actual 20 mm sample edge. The printed boundary ratio is a warning indicator, not a rigorous boundary-error bound.
+The solver uses a padded, periodic computational patch; it does not simulate the actual 10 mm sample edge. The printed boundary ratio is a warning indicator, not a rigorous boundary-error bound.
 ''')
 
 code('''
@@ -203,7 +203,7 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), constrained_layout=True)
 axes[0].add_patch(Rectangle((-PLATFORM_SIDE_MM/2, -PLATFORM_SIDE_MM/2), PLATFORM_SIDE_MM, PLATFORM_SIDE_MM,
                             facecolor='lightgray', edgecolor='gray', label='25 mm platform'))
 axes[0].add_patch(Rectangle((-SAMPLE_SIDE_MM/2, -SAMPLE_SIDE_MM/2), SAMPLE_SIDE_MM, SAMPLE_SIDE_MM,
-                            facecolor='#deebf7', edgecolor='steelblue', label='20 mm sample'))
+                            facecolor='#deebf7', edgecolor='steelblue', label=f'{SAMPLE_SIDE_MM:g} mm sample'))
 cell_y, cell_x = layout['cell_fov_um']
 axes[0].add_patch(Rectangle((-cell_x/2000, -cell_y/2000), cell_x/1000, cell_y/1000,
                             facecolor='tomato', edgecolor='darkred', label='input layout'))
@@ -444,7 +444,7 @@ md(r'''
 
 * Measure the sample-plane heater pitch and the thermal-profile diameter definition, and confirm whether the 63 µm value refers to a free pulse or heating during a 10 ms exposure.
 * Measure the camera sensor dimensions and sample-to-sensor magnification to calculate its actual FOV and compare it with the heated area.
-* Specify material diffusivity or conductivity, density and heat capacity, absorption, sample thickness, contact with the platform, out-of-plane losses and boundary conditions. The present 2-D patch is a first model, not a 20 mm full-plate calculation.
+* Specify material diffusivity or conductivity, density and heat capacity, absorption, sample thickness, contact with the platform, out-of-plane losses and boundary conditions. The present 2-D patch is a first model, not a 10 mm full-plate calculation.
 * Establish how the input pattern creates spatial absorption. To translate temperature into optical phase, one also needs the thermo-optic coefficient, optical wavelength and temperature distribution through the optical path, or a measured temperature-to-phase calibration.
 
 No prediction or trained RC readout is included in this heat-only notebook. It supplies a spatial, input-driven thermal state that could later be coupled to a separately specified optical transmission and camera model.
